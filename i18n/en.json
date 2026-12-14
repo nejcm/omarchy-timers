@@ -1,3 +1,12 @@
 {
-  "title": "Timers"
+  "title": "Timers",
+  "refresh": "Refresh",
+  "empty": "No timers in ~/.config/systemd/user",
+  "next": "in %1",
+  "last": "%1 ago",
+  "took": "took %1",
+  "running": "Running now",
+  "failed": "Failed: %1",
+  "off": "Off",
+  "stopped": "Enabled but stopped"
 }
