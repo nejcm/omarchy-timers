@@ -217,6 +217,7 @@ Panel {
             PanelSectionHeader {
               Layout.fillWidth: true
               text: strings.t("title")
+              fontSize: Style.font.title
               foreground: root.foreground
               fontFamily: root.fontFamily
             }
@@ -305,6 +306,17 @@ Panel {
       anchors.leftMargin: Style.space(10)
       anchors.rightMargin: Style.space(10)
       spacing: Style.space(8)
+
+      Rectangle {
+        Layout.alignment: Qt.AlignVCenter
+        implicitWidth: Style.space(8)
+        implicitHeight: implicitWidth
+        radius: width / 2
+        color: row.job.failed ? Commons.Color.urgent
+             : row.job.running ? Commons.Color.warning
+             : row.job.enabled ? Commons.Color.accent
+             : Commons.Color.muted
+      }
 
       ColumnLayout {
         id: rowContent
