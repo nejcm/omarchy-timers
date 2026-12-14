@@ -121,7 +121,7 @@ TestCase {
     compare(Model.command("disable", "a.timer", jobs, home), ["systemctl", "--user", "disable", "--now", "--", "a.timer"])
     compare(Model.command("run", "a.timer", jobs, home), ["systemctl", "--user", "start", "--no-block", "--", "a.service"])
     compare(Model.command("logs", "a.timer", jobs, home),
-      ["omarchy-launch-tui", "--app-id=io.github.nejcm.timers.logs", "journalctl", "--user", "-u", "a.service", "-n", "500", "-e"])
+      ["omarchy-launch-tui", "--app-id=io.github.nejcm.timers.logs", "env", "SYSTEMD_LESS=RSXMK", "journalctl", "--user", "-u", "a.service", "-n", "500", "-e"])
     compare(Model.command("edit", "a.timer", jobs, home),
       ["omarchy-launch-editor", "/home/u/.config/systemd/user/a.timer", "/home/u/.config/systemd/user/a.service"])
     compare(Model.command("reload", "", jobs, home), ["systemctl", "--user", "daemon-reload"])

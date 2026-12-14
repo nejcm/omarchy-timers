@@ -157,7 +157,8 @@ function command(action, unit, jobList, home) {
   case "enable": return ["systemctl", "--user", "enable", "--now", "--", unit]
   case "disable": return ["systemctl", "--user", "disable", "--now", "--", unit]
   case "run": return ["systemctl", "--user", "start", "--no-block", "--", job.service]
-  case "logs": return ["omarchy-launch-tui", "--app-id=" + LOGS_APP_ID, "journalctl", "--user", "-u", job.service, "-n", "500", "-e"]
+  // Default SYSTEMD_LESS has F, which quits on a short log and closes the window.
+  case "logs": return ["omarchy-launch-tui", "--app-id=" + LOGS_APP_ID, "env", "SYSTEMD_LESS=RSXMK", "journalctl", "--user", "-u", job.service, "-n", "500", "-e"]
   case "edit":
     if (!/^\/./.test(String(home || ""))) return null
     var paths = [userUnitPath(home, unit)]
