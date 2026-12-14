@@ -8,5 +8,7 @@
   "running": "Running now",
   "failed": "Failed: %1",
   "off": "Off",
-  "stopped": "Enabled but stopped"
+  "stopped": "Enabled but stopped",
+  "runNow": "Run now",
+  "actionFailed": "Command failed"
 }

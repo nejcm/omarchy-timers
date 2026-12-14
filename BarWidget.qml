@@ -18,6 +18,8 @@ Panel {
   property var jobs: []
   property real now: Date.now()
   property int cursor: -1
+  property string busyUnit: ""
+  property string actionError: ""
 
   readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color dim: Qt.darker(foreground, 1.55)
@@ -27,8 +29,25 @@ Panel {
   implicitHeight: button.implicitHeight
 
   function refresh() {
-    if (listProc.running || showProc.running) return
+    if (listProc.running || showProc.running || actionProc.running) return
     listProc.running = true
+  }
+
+  function act(action, unit) {
+    var argv = Model.command(action, unit, jobs, home)
+    if (!argv || actionProc.running) return
+    busyUnit = unit
+    actionError = ""
+    actionProc.command = argv
+    actionProc.running = true
+  }
+
+  function toggleJob(job) {
+    act(job.enabled ? "disable" : "enable", job.unit)
+  }
+
+  function cursorJob() {
+    return cursor >= 0 && cursor < jobs.length ? jobs[cursor] : null
   }
 
   function moveCursor(dy) {
@@ -97,6 +116,16 @@ Panel {
     }
   }
 
+  Process {
+    id: actionProc
+    stderr: StdioCollector { id: actionStderr }
+    onExited: function(exitCode) {
+      if (exitCode !== 0) root.actionError = actionStderr.text.trim().split("\n")[0] || strings.t("actionFailed")
+      root.busyUnit = ""
+      root.refresh()
+    }
+  }
+
   BarIconButton {
     id: button
     anchors.fill: parent
@@ -123,9 +152,13 @@ Panel {
       implicitHeight: column.implicitHeight
       anchors.fill: parent
       onMoveRequested: function(dx, dy) { root.moveCursor(dy) }
+      onActivateRequested: if (root.cursorJob()) root.toggleJob(root.cursorJob())
       onCloseRequested: root.close()
       onTabRequested: function(direction) { root.switchPanel(direction) }
-      onTextKey: function(t) { if (t === "r" || t === "R") root.refresh() }
+      onTextKey: function(t) {
+        if (t === "r" || t === "R") root.refresh()
+        else if ((t === "s" || t === "S") && root.cursorJob()) root.act("run", root.cursorJob().unit)
+      }
 
       Flickable {
         id: flick
@@ -160,6 +193,14 @@ Panel {
               fontFamily: root.fontFamily
               onClicked: root.refresh()
             }
+          }
+
+          PlainLabel {
+            visible: root.actionError !== ""
+            width: parent.width
+            text: root.actionError
+            color: Commons.Color.urgent
+            font.pixelSize: Style.font.caption
           }
 
           PlainLabel {
@@ -198,6 +239,7 @@ Panel {
     property var job: ({})
     property int rowIndex: 0
     readonly property string status: root.statusText(job)
+    readonly property bool busy: root.busyUnit === job.unit
 
     hasCursor: root.cursor === rowIndex
     foreground: root.foreground
@@ -220,6 +262,7 @@ Panel {
       ColumnLayout {
         id: rowContent
         Layout.fillWidth: true
+        Layout.preferredWidth: 0
         spacing: Style.space(1)
 
         PlainLabel {
@@ -241,6 +284,25 @@ Panel {
           color: row.job.failed ? Commons.Color.urgent : root.dim
           font.pixelSize: Style.font.caption
         }
+      }
+
+      PanelActionButton {
+        Layout.alignment: Qt.AlignVCenter
+        iconText: "\u{F040A}"
+        tooltipText: strings.t("runNow")
+        foreground: root.foreground
+        fontFamily: root.fontFamily
+        enabled: !row.job.running && !row.busy
+        opacity: enabled ? 1 : 0.4
+        onClicked: root.act("run", row.job.unit)
+      }
+
+      ToggleSwitch {
+        Layout.alignment: Qt.AlignVCenter
+        checked: row.job.enabled
+        busy: row.busy
+        foreground: root.foreground
+        onToggled: if (!row.busy) root.toggleJob(row.job)
       }
     }
   }
