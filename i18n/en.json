@@ -23,5 +23,8 @@
   "summary.failed": {
     "one": "%1 failed",
     "other": "%1 failed"
-  }
+  },
+  "stale": "Changed, not applied",
+  "apply": "Apply changes",
+  "edit": "Edit"
 }
