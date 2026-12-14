@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.nejcm.timers",
+  "name": "Timers",
+  "version": "0.1.0",
+  "author": "Nejc",
+  "license": "MIT",
+  "description": "Systemd user timers in the bar: switch, run, edit and read logs",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Timers",
+    "description": "Systemd user timers in the bar: switch, run, edit and read logs",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
