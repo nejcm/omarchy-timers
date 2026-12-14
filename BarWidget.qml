@@ -190,7 +190,7 @@ Panel {
       onTabRequested: function(direction) { root.switchPanel(direction) }
       onTextKey: function(t) {
         if (t === "r" || t === "R") root.refresh()
-        else if ((t === "s" || t === "S") && root.cursorJob()) root.act("run", root.cursorJob().unit)
+        else if ((t === "s" || t === "S") && root.cursorJob() && !root.cursorJob().running) root.act("run", root.cursorJob().unit)
         else if ((t === "l" || t === "L") && root.cursorJob()) root.launch("logs", root.cursorJob().unit)
         else if ((t === "e" || t === "E") && root.cursorJob()) root.launch("edit", root.cursorJob().unit)
       }
