@@ -21,6 +21,8 @@ Panel {
   property string busyUnit: ""
   property string actionError: ""
 
+  readonly property int failedCount: jobs.filter(function(j) { return j.failed }).length
+  readonly property int offCount: jobs.filter(function(j) { return !j.enabled }).length
   readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color dim: Qt.darker(foreground, 1.55)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
@@ -138,7 +140,13 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: "\u{F051B}"
-    tooltipText: strings.t("title")
+    active: root.failedCount > 0 || root.offCount > 0
+    activeColor: root.failedCount > 0 ? (root.bar ? root.bar.urgent : Commons.Color.urgent) : Commons.Color.accent
+    tooltipText: [
+      strings.tn("summary.timers", root.jobs.length).arg(root.jobs.length),
+      root.offCount ? strings.tn("summary.off", root.offCount).arg(root.offCount) : "",
+      root.failedCount ? strings.tn("summary.failed", root.failedCount).arg(root.failedCount) : ""
+    ].filter(Boolean).join(" · ")
     onPressed: function(mouseButton) {
       if (mouseButton === Qt.RightButton) root.refresh()
       else root.toggle()

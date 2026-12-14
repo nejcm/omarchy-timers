@@ -11,5 +11,17 @@
   "stopped": "Enabled but stopped",
   "runNow": "Run now",
   "actionFailed": "Command failed",
-  "logs": "Logs"
+  "logs": "Logs",
+  "summary.timers": {
+    "one": "%1 timer",
+    "other": "%1 timers"
+  },
+  "summary.off": {
+    "one": "%1 off",
+    "other": "%1 off"
+  },
+  "summary.failed": {
+    "one": "%1 failed",
+    "other": "%1 failed"
+  }
 }
