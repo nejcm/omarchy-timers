@@ -10,5 +10,6 @@
   "off": "Off",
   "stopped": "Enabled but stopped",
   "runNow": "Run now",
-  "actionFailed": "Command failed"
+  "actionFailed": "Command failed",
+  "logs": "Logs"
 }

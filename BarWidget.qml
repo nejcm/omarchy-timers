@@ -42,6 +42,13 @@ Panel {
     actionProc.running = true
   }
 
+  function launch(action, unit) {
+    var argv = Model.command(action, unit, jobs, home)
+    if (!argv) return
+    Quickshell.execDetached(argv)
+    close()
+  }
+
   function toggleJob(job) {
     act(job.enabled ? "disable" : "enable", job.unit)
   }
@@ -158,6 +165,7 @@ Panel {
       onTextKey: function(t) {
         if (t === "r" || t === "R") root.refresh()
         else if ((t === "s" || t === "S") && root.cursorJob()) root.act("run", root.cursorJob().unit)
+        else if ((t === "l" || t === "L") && root.cursorJob()) root.launch("logs", root.cursorJob().unit)
       }
 
       Flickable {
@@ -284,6 +292,15 @@ Panel {
           color: row.job.failed ? Commons.Color.urgent : root.dim
           font.pixelSize: Style.font.caption
         }
+      }
+
+      PanelActionButton {
+        Layout.alignment: Qt.AlignVCenter
+        iconText: "\u{F09ED}"
+        tooltipText: strings.t("logs")
+        foreground: root.foreground
+        fontFamily: root.fontFamily
+        onClicked: root.launch("logs", row.job.unit)
       }
 
       PanelActionButton {
