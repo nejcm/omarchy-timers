@@ -106,4 +106,43 @@ TestCase {
     verify(label.lineCount === 1 && label.implicitWidth > 100)
     label.destroy()
   }
+
+  function test_rejectsUnsafeNames() {
+    var bad = ["-x.timer", "a b.timer", "a;b.timer", "../x.timer", "x/y.timer", "x@.timer", "x.service", "<b>.timer", "", ".timer"]
+    for (var i = 0; i < bad.length; i++) verify(!Model.isTimer(bad[i]), bad[i])
+    verify(Model.isTimer("feed-digest.timer"))
+    verify(Model.isService("feed-digest.service"))
+    verify(!Model.isService("-x.service"))
+  }
+
+  function test_command() {
+    var jobs = Model.jobs(["a.timer"], Model.parseShow(show), home)
+    compare(Model.command("enable", "a.timer", jobs, home), ["systemctl", "--user", "enable", "--now", "--", "a.timer"])
+    compare(Model.command("disable", "a.timer", jobs, home), ["systemctl", "--user", "disable", "--now", "--", "a.timer"])
+    compare(Model.command("run", "a.timer", jobs, home), ["systemctl", "--user", "start", "--no-block", "--", "a.service"])
+    compare(Model.command("logs", "a.timer", jobs, home),
+      ["omarchy-launch-tui", "--app-id=io.github.nejcm.timers.logs", "journalctl", "--user", "-u", "a.service", "-n", "500", "-e"])
+    compare(Model.command("edit", "a.timer", jobs, home),
+      ["omarchy-launch-editor", "/home/u/.config/systemd/user/a.timer", "/home/u/.config/systemd/user/a.service"])
+    compare(Model.command("reload", "", jobs, home), ["systemctl", "--user", "daemon-reload"])
+    compare(Model.command("restart", "", jobs, home), null)
+    jobs[0].stale = true
+    compare(Model.command("restart", "", jobs, home), ["systemctl", "--user", "try-restart", "--", "a.timer"])
+  }
+
+  function test_commandRefuses() {
+    var jobs = Model.jobs(["a.timer"], Model.parseShow(show), home)
+    compare(Model.command("enable", "b.timer", jobs, home), null)
+    compare(Model.command("enable", "-x.timer", [{ unit: "-x.timer", service: "x.service", owned: true }], home), null)
+    compare(Model.command("run", "c.timer", [{ unit: "c.timer", service: "-c.service", owned: true }], home), null)
+    compare(Model.command("run", "c.timer", [{ unit: "c.timer", service: "c.service", owned: false }], home), null)
+    compare(Model.command("edit", "a.timer", jobs, ""), null)
+    compare(Model.command("bogus", "a.timer", jobs, home), null)
+  }
+
+  function test_showCommand() {
+    var jobs = [{ unit: "a.timer", service: "custom.service" }]
+    var argv = Model.showCommand(["a.timer", "b.timer"], jobs)
+    compare(argv.slice(-5), ["--", "a.timer", "b.timer", "custom.service", "b.service"])
+  }
 }

@@ -5,9 +5,15 @@ var PROPS = "Id,Description,LoadState,UnitFileState,ActiveState,FragmentPath,Tri
 var LIST_COMMAND = ["systemctl", "--user", "list-unit-files", "--type=timer", "--output=json", "--no-pager"]
 var REPEATED_KEYS = ["TimersCalendar", "TimersMonotonic"]
 var TIMER_RE = /^[A-Za-z0-9][A-Za-z0-9_.:-]*\.timer$/
+var SERVICE_RE = /^[A-Za-z0-9][A-Za-z0-9_.:-]*\.service$/
+var LOGS_APP_ID = "io.github.nejcm.timers.logs"
 
 function isTimer(name) {
   return typeof name === "string" && name.length <= 255 && TIMER_RE.test(name)
+}
+
+function isService(name) {
+  return typeof name === "string" && name.length <= 255 && SERVICE_RE.test(name)
 }
 
 function parseList(text) {
@@ -50,7 +56,7 @@ function showCommand(timers, previousJobs) {
 
 function serviceFor(timer, jobList) {
   var job = findJob(jobList, timer)
-  return job ? job.service : timer.slice(0, -".timer".length) + ".service"
+  return job && isService(job.service) ? job.service : timer.slice(0, -".timer".length) + ".service"
 }
 
 function findJob(jobList, unit) {
@@ -131,4 +137,32 @@ function failText(svc) {
   if (result === "exit-code") return "exit " + svc.ExecMainStatus
   if (result === "signal" || result === "core-dump") return result + " " + svc.ExecMainStatus
   return result
+}
+
+function isActionable(job) {
+  return !!job && job.owned === true && isTimer(job.unit) && isService(job.service)
+}
+
+// The only place argv for an action is built; null means refuse.
+function command(action, unit, jobList, home) {
+  if (action === "reload") return ["systemctl", "--user", "daemon-reload"]
+  if (action === "restart") {
+    var stale = (jobList || []).filter(function(j) { return j.stale && isActionable(j) }).map(function(j) { return j.unit })
+    return stale.length ? ["systemctl", "--user", "try-restart", "--"].concat(stale) : null
+  }
+  if (!isTimer(unit)) return null
+  var job = findJob(jobList, unit)
+  if (!isActionable(job)) return null
+  switch (action) {
+  case "enable": return ["systemctl", "--user", "enable", "--now", "--", unit]
+  case "disable": return ["systemctl", "--user", "disable", "--now", "--", unit]
+  case "run": return ["systemctl", "--user", "start", "--no-block", "--", job.service]
+  case "logs": return ["omarchy-launch-tui", "--app-id=" + LOGS_APP_ID, "journalctl", "--user", "-u", job.service, "-n", "500", "-e"]
+  case "edit":
+    if (!/^\/./.test(String(home || ""))) return null
+    var paths = [userUnitPath(home, unit)]
+    if (job.serviceOwned) paths.push(userUnitPath(home, job.service))
+    return ["omarchy-launch-editor"].concat(paths)
+  }
+  return null
 }
