@@ -100,6 +100,7 @@ function jobs(timers, units, home) {
       schedule: schedule(timer),
       next: unixMs(timer.NextElapseUSecRealtime),
       last: unixMs(timer.LastTriggerUSec) || started,
+      exited: exited,
       duration: started && exited >= started ? exited - started : 0
     })
   }

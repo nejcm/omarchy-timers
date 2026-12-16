@@ -10,7 +10,7 @@ Omarchy bar widget for systemd user timers in `~/.config/systemd/user`. No helpe
 - Logs: last 500 journal lines in a terminal
 - Each row: description, schedule, next and last run, last run duration, running, failed (exit code or signal), off, enabled but stopped, changed but not applied
 - "Apply changes" when a unit file changed on disk: `daemon-reload`, then `try-restart` on the changed timers
-- Bar icon turns red when a service failed and accent when a timer is off; the tooltip counts both
+- Bar icon turns red when a service failed since you last opened the panel, orange while a timer's service is running, and accent when a timer is off (in that priority); the tooltip counts off and failed
 - Refreshes every 5 s while open and every 60 s while closed; right-click the icon or press `r` to refresh
 
 Keys in the panel: arrows move, Enter switches on/off, `s` runs, `l` opens logs, `e` edits, `r` refreshes.

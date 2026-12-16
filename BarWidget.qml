@@ -22,7 +22,11 @@ Panel {
   property string actionError: ""
   property var pendingCommands: []
 
+  property var seenFailures: ({})
+
   readonly property int failedCount: jobs.filter(function(j) { return j.failed }).length
+  readonly property bool unseenFailure: jobs.some(function(j) { return j.failed && seenFailures[j.unit] !== j.exited })
+  readonly property bool anyRunning: jobs.some(function(j) { return j.running })
   readonly property bool anyStale: jobs.some(function(j) { return j.stale })
   readonly property int offCount: jobs.filter(function(j) { return !j.enabled }).length
   readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
@@ -93,8 +97,17 @@ Panel {
     return ""
   }
 
+  function markSeen() {
+    var seen = {}
+    jobs.forEach(function(j) { if (j.failed) seen[j.unit] = j.exited })
+    seenFailures = seen
+  }
+
+  onJobsChanged: if (opened) markSeen()
+
   onOpenedChanged: if (opened) {
     cursor = -1
+    markSeen()
     refresh()
     Qt.callLater(function() { if (panel.loadedContent) panel.loadedContent.forceActiveFocus() })
   }
@@ -158,8 +171,10 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: "\u{F051B}"
-    active: root.failedCount > 0 || root.offCount > 0
-    activeColor: root.failedCount > 0 ? (root.bar ? root.bar.urgent : Commons.Color.urgent) : Commons.Color.accent
+    active: root.unseenFailure || root.anyRunning || root.offCount > 0
+    activeColor: root.unseenFailure ? (root.bar ? root.bar.urgent : Commons.Color.urgent)
+               : root.anyRunning ? Commons.Color.warning
+               : Commons.Color.accent
     tooltipText: [
       strings.tn("summary.timers", root.jobs.length).arg(root.jobs.length),
       root.offCount ? strings.tn("summary.off", root.offCount).arg(root.offCount) : "",

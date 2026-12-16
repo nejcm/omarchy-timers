@@ -75,6 +75,7 @@ TestCase {
     compare(job.failure, "exit 3")
     compare(job.last, 100000)
     compare(job.duration, 60000)
+    compare(job.exited, 160000)
     compare(job.description, "<img src=\"https://example.invalid/x\">")
   }
 
